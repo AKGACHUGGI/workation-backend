@@ -94,6 +94,7 @@ def tier(request):
                     "scores": data.web_scores(merged.get(d.dong_id, {})),
                     "inherited": ["crowd", "overnight"],
                     "terrain": data.terrain_of(r.tags),
+                    "dongTags": [t for t in data.TAG_ORDER if t in (d.tags or [])],
                 }
             )
     return Response({"month": month_str, "scope": scope, "items": items})
@@ -589,6 +590,11 @@ def search_parse(request):
         intent["month"] = data.month_param(cond.month)
         intent["tags"].append({"axis": "month", "label": f"{cond.month}월"})
     keys = {k: d for k, d in cond.metrics}
+    intent["traits"] = {
+        "quiet": keys.get("quiet") == 1,
+        "lively": keys.get("evening") == 1 or keys.get("quiet") == -1,
+        "peer": keys.get("peer") == 1,
+    }
     preset = None
     if keys.get("evening") == 1 or keys.get("peer") == 1 or keys.get("quiet") == -1:
         preset = "lively"

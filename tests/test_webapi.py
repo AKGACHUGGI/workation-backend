@@ -147,3 +147,37 @@ def test_search_parse_drops_mountain_city(client, monkeypatch):
     ).json()
     assert body["terrain"] == ["coast"] and "place" not in body
     assert [t["label"] for t in body["tags"]] == ["해안"]
+
+
+def test_tier_dong_has_own_tags(client, data):  # noqa: F811
+    """W-10: dongTags 는 소속 시군구가 아니라 그 동의 태그다."""
+    from regions.models import Dong
+
+    Dong.objects.filter(adm_code="5182025300").update(tags=[])
+    items = client.get("/api/tier?month=2025-10&scope=dong").json()["items"]
+    inland = next(i for i in items if i["id"] == "5182025300")
+    assert inland["terrain"] == ["coast"]  # 시군구 값은 그대로
+    assert inland["dongTags"] == []
+    other = next(i for i in items if i["id"] != "5182025300")
+    assert other["dongTags"] == ["coast", "cafe"]  # TAG_ORDER 순서
+    sigungu = client.get("/api/tier?month=2025-10&scope=sigungu").json()["items"]
+    assert all("dongTags" not in i for i in sigungu)
+
+
+def test_search_parse_traits(client, monkeypatch):
+    """W-10: 성격을 preset 과 따로 준다. preset 은 기존 규칙 그대로다."""
+
+    def parse(metrics):
+        cond = engine.Conditions(month=None, tags=[], metrics=metrics)
+        monkeypatch.setattr(engine, "understand", lambda q: cond)
+        return client.post(
+            "/api/search/parse", {"text": "아무 문장"}, content_type="application/json"
+        ).json()
+
+    both = parse([("quiet", 1), ("peer", 1)])
+    assert both["traits"] == {"quiet": True, "lively": False, "peer": True}
+    assert both["preset"] == "lively"  # 기존 규칙: peer 가 있으면 lively
+    assert parse([("evening", 1)])["traits"] == {"quiet": False, "lively": True, "peer": False}
+    assert parse([("quiet", -1)])["traits"] == {"quiet": False, "lively": True, "peer": False}
+    assert parse([("ease", 1)])["traits"] == {"quiet": False, "lively": False, "peer": False}
+    assert parse([])["traits"] == {"quiet": False, "lively": False, "peer": False}
