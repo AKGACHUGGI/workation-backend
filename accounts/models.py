@@ -15,6 +15,7 @@ class AppUser(models.Model):
     email_masked = models.CharField(max_length=100, null=True)
     agreed_at = models.DateTimeField(null=True)
     age_group = models.CharField(max_length=3, null=True)
+    is_gov = models.BooleanField(default=False)
     created_at = models.DateTimeField(db_default=Now())
 
     class Meta:

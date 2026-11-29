@@ -57,6 +57,7 @@ v0.2(2026-10-28, 명세 v0.1 + v0.2 변경안 통합 18테이블)를 **실제 LG
 | `migrations/20261117_app-user-auth.sql` | 로그인: `app_user.email_masked` · `agreed_at` 추가 | 2026-11-17 |
 | `migrations/20261120_photo-upload-poll.sql` | 사용자 사진: `user_photo` 새 표(노트 첨부 · 이달의 사진) + RLS, `report.target_type` 에 `upload`. `photo` 는 그대로. 체감 투표: `metric_vote` 삭제 → `poll_vote`(질문 하나에 한 표) + RLS | 2026-11-20 적용 |
 | `migrations/20261123_peer-personalization.sql` | 또래 밀도 개인화: `app_user.age_group`(10s~90s CHECK), provider CHECK 에 `dummy` | 2026-11-23 적용 |
+| `migrations/20261129_gov-member.sql` | 지자체 소속: `app_user.is_gov`(기본 FALSE). 웹이 리포트 메뉴를 보여 줄지 정하는 값 | 미적용 |
 | `03_metrics.sql` 재실행 (또래 구간 6개) | `metric_def` 14행, `peer_under20`~`peer_60plus` 행 추가. 점검 (가)(나)(다) 0, 기존 지표·`dong_hourly` 전후 불변 | 2026-11-23 적용 |
 
 ## 지표 (명세 v0.3 변경안 3장)

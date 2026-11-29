@@ -338,6 +338,7 @@ CREATE TABLE app_user (
   email_masked  VARCHAR(100),
   agreed_at     TIMESTAMPTZ,
   age_group     VARCHAR(3),
+  is_gov        BOOLEAN      NOT NULL DEFAULT FALSE,
   created_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),
   UNIQUE (provider, provider_uid),
   CONSTRAINT app_user_provider_check CHECK (provider IN ('kakao', 'google', 'apple', 'dummy')),
@@ -352,6 +353,7 @@ COMMENT ON COLUMN app_user.avatar_url   IS '아바타 URL (공개)';
 COMMENT ON COLUMN app_user.email_masked IS '마스킹한 이메일 (du***@kakao.com). 원본은 Supabase auth.users 에만';
 COMMENT ON COLUMN app_user.agreed_at    IS '약관 동의 시각. NULL 이면 온보딩 필요';
 COMMENT ON COLUMN app_user.age_group    IS '연령대 10s~90s. 또래 밀도 개인화 기준. NULL 이면 기본(20~40대)';
+COMMENT ON COLUMN app_user.is_gov       IS '지자체 소속 여부(본인 선택). TRUE 인 사용자에게만 웹이 지자체 리포트 메뉴를 보여 준다';
 
 CREATE TABLE favorite (
   user_id       UUID         NOT NULL REFERENCES app_user(user_id) ON DELETE CASCADE,
