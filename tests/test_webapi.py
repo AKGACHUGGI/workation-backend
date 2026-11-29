@@ -160,6 +160,10 @@ def test_tier_dong_has_own_tags(client, data):  # noqa: F811
     assert inland["dongTags"] == []
     other = next(i for i in items if i["id"] != "5182025300")
     assert other["dongTags"] == ["coast", "cafe"]  # TAG_ORDER 순서
+    # 저장 순서가 달라도 TAG_ORDER 순서로 주고, TAG_KO 에 없는 값은 뺀다
+    Dong.objects.filter(adm_code=other["id"]).update(tags=["cafe", "coast", "mountain_hint"])
+    items = client.get("/api/tier?month=2025-10&scope=dong").json()["items"]
+    assert next(i for i in items if i["id"] == other["id"])["dongTags"] == ["coast", "cafe"]
     sigungu = client.get("/api/tier?month=2025-10&scope=sigungu").json()["items"]
     assert all("dongTags" not in i for i in sigungu)
 
@@ -177,6 +181,11 @@ def test_search_parse_traits(client, monkeypatch):
     both = parse([("quiet", 1), ("peer", 1)])
     assert both["traits"] == {"quiet": True, "lively": False, "peer": True}
     assert both["preset"] == "lively"  # 기존 규칙: peer 가 있으면 lively
+    peer_only = parse([("peer", 1)])  # "또래 많은 곳": 성격은 또래만, preset 은 기존대로 lively
+    assert peer_only["traits"] == {"quiet": False, "lively": False, "peer": True}
+    assert peer_only["preset"] == "lively"
+    mixed = parse([("quiet", 1), ("evening", 1)])  # 조용함과 활기가 함께 올 수 있다
+    assert mixed["traits"] == {"quiet": True, "lively": True, "peer": False}
     assert parse([("evening", 1)])["traits"] == {"quiet": False, "lively": True, "peer": False}
     assert parse([("quiet", -1)])["traits"] == {"quiet": False, "lively": True, "peer": False}
     assert parse([("ease", 1)])["traits"] == {"quiet": False, "lively": False, "peer": False}
