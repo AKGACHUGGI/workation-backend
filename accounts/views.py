@@ -36,6 +36,7 @@ def serialize_me(user: AppUser) -> dict:
         "emailMasked": user.email_masked or "",
         "needsOnboarding": user.agreed_at is None,
         "ageGroup": user.age_group,
+        "isGov": user.is_gov,
         "createdAt": timezone.localtime(user.created_at).isoformat(),
     }
 
@@ -89,6 +90,11 @@ class MeView(LoginAPIView):
             if not isinstance(age_group, str) or age_group not in AGE_GROUPS:
                 return error(400, "INVALID_AGE_GROUP", "연령대를 선택해 주세요")
             updates["age_group"] = age_group
+        if "isGov" in body:
+            # 지자체 소속은 본인 선택이다. 참 · 거짓만 받는다
+            if not isinstance(body["isGov"], bool):
+                return error(400, "INVALID_IS_GOV", "지자체 소속 여부는 참 또는 거짓이어야 합니다")
+            updates["is_gov"] = body["isGov"]
         if body.get("agreedAt"):
             # 온보딩(약관 동의)에는 연령대가 필수다.
             # 이미 연령대가 있으면 동의 시각만 다시 보내도 된다
