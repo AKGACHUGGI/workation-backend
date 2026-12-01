@@ -28,8 +28,8 @@ SHORT = {"quiet": "조용", "ease": "시기", "peer": "또래", "overnight": "�
 # 가중치 순서: 조용함 · 시기 여유 · 또래 · 숙박 · 저녁 활기
 PRESETS = {
     "default": {"quiet": 1, "ease": 1, "peer": 1, "overnight": 1, "evening": 1},
-    "quiet": {"quiet": 3, "ease": 3, "peer": 1, "overnight": 1, "evening": 0},
-    "lively": {"quiet": 0, "ease": 1, "peer": 3, "overnight": 2, "evening": 3},
+    "quiet": {"quiet": 6, "ease": 2, "peer": 1, "overnight": 1, "evening": 0},
+    "lively": {"quiet": 0, "ease": 1, "peer": 3, "overnight": 2, "evening": 5},
 }
 PRESET_LABELS = {"default": "기본", "quiet": "조용한 곳", "lively": "활기 있는 곳"}
 GRADE_LABELS = {"S": "상위 25%", "A": "25~50%", "B": "50~75%", "C": "하위 25%"}

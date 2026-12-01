@@ -75,19 +75,19 @@ def test_report_contract(client, annual):
 
 
 def test_ranking_is_monthly_average(client, annual):
-    """연간 순위 = 월별 프리셋 종합 점수의 12개월 평균 (10월 79 · 나머지 58 → 59.75 → 60)."""
+    """연간 순위 = 월별 프리셋 종합 점수의 12개월 평균 (고성 10월 78 · 나머지 61 → 62.4 → 62)."""
     body = client.get("/api/reports/51820").json()  # year · preset 기본값
     assert body["ranking"] == {
         "rank": 1,
         "total": 2,
         "items": [
-            {"id": "51820", "name": "고성군", "score": 60},
-            {"id": "51150", "name": "강릉시", "score": 52},
+            {"id": "51820", "name": "고성군", "score": 62},
+            {"id": "51150", "name": "강릉시", "score": 53},
         ],
     }
     lively = client.get("/api/reports/51150?preset=lively").json()
     assert lively["preset"] == "lively"
-    # 활기 프리셋: 고성 (52 + 11 × 71) ÷ 12 = 69.4, 강릉 59
+    # 활기 프리셋: 고성 (48 + 11 × 71) ÷ 12 = 69.1, 강릉 59
     assert [(i["id"], i["score"]) for i in lively["ranking"]["items"]] == [
         ("51820", 69),
         ("51150", 59),

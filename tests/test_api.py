@@ -183,8 +183,8 @@ def test_map_scores_region_value(client, data):
     assert res.status_code == 200
     body = res.json()
     items = {i["id"]: i for i in body["items"]}
-    # 고성 (3*80 + 3*90 + 40 + 82) / 8 = 79, 강릉 (3*20 + 3*10 + 70 + 64) / 8 = 28
-    assert items["51820"]["score"] == 79 and items["51150"]["score"] == 28
+    # 고성 (6*80 + 2*90 + 40 + 82) / 10 = 78, 강릉 (6*20 + 2*10 + 70 + 64) / 10 = 27
+    assert items["51820"]["score"] == 78 and items["51150"]["score"] == 27
     assert items["51820"]["grade"] == "S" and items["51150"]["grade"] == "B"
 
 
@@ -222,7 +222,7 @@ def test_region_detail(client, data):
     assert res.status_code == 200
     body = res.json()
     assert body["name"] == "고성군"
-    assert body["score"] == 79
+    assert body["score"] == 78
     assert body["presetRank"] == {"rank": 1, "total": 2}
     assert body["metrics"]["overnight"] == {"score": 82, "grade": "S"}
     assert body["stats"] == {"crowdIndex": 67, "quietRank": 1, "overnightCoef": 0.91}
